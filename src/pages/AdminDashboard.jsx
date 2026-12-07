@@ -26,7 +26,16 @@ function AdminDashboard({ setPage }) {
           getPopularProblems(3),
           fetch(`${API_BASE}/reports/pending/count`).catch(() => null),
         ]);
-        setStats(statsData);
+        const receivedStats = statsData && typeof statsData === "object" ? statsData : {};
+        setStats((currentStats) => ({
+          ...currentStats,
+          ...receivedStats,
+          totalUsers: Number(receivedStats.totalUsers) || 0,
+          dailySubmissions: Number(receivedStats.dailySubmissions) || 0,
+          activeProblems: Number(receivedStats.activeProblems) || 0,
+          totalProjects: Number(receivedStats.totalProjects) || 0,
+          growth: { ...currentStats.growth, ...receivedStats.growth },
+        }));
         setActivities(activityData.activities || []);
         setPopularProblems(problemsData.problems || []);
         

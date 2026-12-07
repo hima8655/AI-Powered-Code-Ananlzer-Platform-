@@ -18,6 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import api from '../services/api';
 import ReportModal from '../components/ReportModal';
+import ScreenHeader from '../components/ScreenHeader';
 
 const ProfileScreen = ({ navigation }) => {
     const { user, logout } = useAuth();
@@ -25,6 +26,7 @@ const ProfileScreen = ({ navigation }) => {
     const [activeTab, setActiveTab] = useState('profile');
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [loadError, setLoadError] = useState('');
     const [isEditing, setIsEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [reportModalVisible, setReportModalVisible] = useState(false);
@@ -57,6 +59,7 @@ const ProfileScreen = ({ navigation }) => {
 
     // Badges
     const [badges, setBadges] = useState([]);
+    const [badgesLoadError, setBadgesLoadError] = useState('');
 
     // Skills
     const [skills, setSkills] = useState([]);
@@ -71,56 +74,84 @@ const ProfileScreen = ({ navigation }) => {
 
     const fetchUserData = async () => {
         setLoading(true);
+        setLoadError('');
+        setBadgesLoadError('');
         try {
-            if (user?.id) {
-                // Fetch profile
-                const profileResponse = await api.get(`/auth/profile/${user.id}`);
-                if (profileResponse.data?.user) {
-                    const u = profileResponse.data.user;
-                    setProfileData({
-                        fullName: u.fullName || '',
-                        email: u.email || '',
-                        bio: u.bio || '',
-                        location: u.location || '',
-                        github: u.github || '',
-                        linkedin: u.linkedin || '',
-                    });
-                    setProfilePhoto(u.profilePhoto || '');
+            if (!user?.id) {
+                throw new Error('The signed-in user is missing.');
+            }
+
+            const results = await Promise.allSettled([
+                api.get(`/auth/profile/${user.id}`),
+                api.get(`/users/stats/${user.id}`),
+                api.get(`/projects/user/${user.id}`),
+                api.get(`/users/badges/${user.id}`),
+                api.get(`/users/skills/${user.id}`),
+            ]);
+            const errors = [];
+            const readPayload = (result, label) => {
+                if (result.status === 'rejected') {
+                    console.error(`${label} could not be loaded:`, result.reason);
+                    errors.push(label);
+                    return null;
                 }
+                return result.value.data;
+            };
+            const [profileResult, statsResult, projectsResult, badgesResult, skillsResult] = results;
+            const profileResponse = readPayload(profileResult, 'Profile');
+            if (profileResponse?.user) {
+                const profile = profileResponse.user;
+                setProfileData({
+                    fullName: profile.fullName || '',
+                    email: profile.email || '',
+                    bio: profile.bio || '',
+                    location: profile.location || '',
+                    github: profile.github || '',
+                    linkedin: profile.linkedin || '',
+                });
+                setProfilePhoto(profile.profilePhoto || '');
+            } else if (profileResult.status === 'fulfilled') {
+                errors.push('Profile');
+            }
 
-                // Fetch stats
-                const statsResponse = await api.get(`/users/stats/${user.id}`);
-                if (statsResponse.data?.stats) {
-                    setStats(statsResponse.data.stats);
+            const statsResponse = readPayload(statsResult, 'Statistics');
+            if (statsResponse?.stats) {
+                setStats(statsResponse.stats);
+            } else if (statsResult.status === 'fulfilled') {
+                errors.push('Statistics');
+            }
+
+            const projectsResponse = readPayload(projectsResult, 'Projects');
+            if (Array.isArray(projectsResponse?.projects)) {
+                setUserProjects(projectsResponse.projects);
+            } else if (projectsResult.status === 'fulfilled') {
+                errors.push('Projects');
+            }
+
+            const badgesResponse = readPayload(badgesResult, 'Achievements');
+            if (Array.isArray(badgesResponse?.badges)) {
+                setBadges(badgesResponse.badges);
+            } else {
+                if (badgesResult.status === 'fulfilled') {
+                    errors.push('Achievements');
                 }
+                setBadgesLoadError('Achievements could not be loaded. Pull down to retry.');
+            }
 
-                // Fetch projects
-                const projectsResponse = await api.get(`/projects/user/${user.id}`);
-                setUserProjects(projectsResponse.data?.projects || []);
+            const skillsResponse = readPayload(skillsResult, 'Skills');
+            if (Array.isArray(skillsResponse?.skills)) {
+                setSkills(skillsResponse.skills);
+            } else if (skillsResult.status === 'fulfilled') {
+                errors.push('Skills');
+            }
 
-                // Fetch badges
-                const badgesResponse = await api.get(`/users/badges/${user.id}`);
-                setBadges(badgesResponse.data?.badges || []);
-
-                // Fetch skills
-                const skillsResponse = await api.get(`/users/skills/${user.id}`);
-                setSkills(skillsResponse.data?.skills || []);
+            if (errors.length > 0) {
+                setLoadError('Some profile information could not be loaded. Pull down to retry.');
             }
         } catch (error) {
-            console.log('Using demo profile data');
-            setStats({
-                problemsSolved: 12,
-                accuracy: 85,
-                currentLevel: 'Silver',
-                currentXp: 450,
-                xpToNextLevel: 1000,
-                totalPoints: 1250,
-                currentStreak: 5,
-            });
-            setSkills([
-                { name: 'JavaScript', problemsSolved: 8, proficiency: 75 },
-                { name: 'Python', problemsSolved: 4, proficiency: 40 },
-            ]);
+            console.error('Failed to fetch profile data:', error);
+            setLoadError('Some profile information could not be loaded. Pull down to retry.');
+            setBadgesLoadError('Achievements could not be loaded. Pull down to retry.');
         } finally {
             setLoading(false);
         }
@@ -216,13 +247,6 @@ const ProfileScreen = ({ navigation }) => {
         return icons[name] || '🏅';
     };
 
-    const getDefaultBadges = () => [
-        { id: 1, name: 'Bronze', description: 'Solve 10 problems', progress: Math.min(100, (stats.problemsSolved / 10) * 100), isEarned: stats.problemsSolved >= 10 },
-        { id: 2, name: 'Silver', description: 'Solve 25 problems', progress: Math.min(100, (stats.problemsSolved / 25) * 100), isEarned: stats.problemsSolved >= 25 },
-        { id: 3, name: 'Gold', description: 'Solve 50 problems', progress: Math.min(100, (stats.problemsSolved / 50) * 100), isEarned: stats.problemsSolved >= 50 },
-        { id: 4, name: 'Problem Solver', description: '90%+ accuracy rate', progress: Math.min(100, (stats.accuracy / 90) * 100), isEarned: stats.accuracy >= 90 },
-    ];
-
     const tabs = ['profile', 'statistics', 'submissions', 'achievements'];
 
     if (loading) {
@@ -238,10 +262,7 @@ const ProfileScreen = ({ navigation }) => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             {/* Header */}
-            <View style={styles.header}>
-                <Text style={[styles.title, { color: theme.text }]}>Profile Settings</Text>
-                <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Manage your account and track progress.</Text>
-            </View>
+            <ScreenHeader title="Profile" screenKey="Profile" theme={theme} />
 
             {/* Tabs */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll}>
@@ -263,8 +284,16 @@ const ProfileScreen = ({ navigation }) => {
             <ScrollView
                 style={styles.scrollView}
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="always"
+                keyboardDismissMode="none"
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />}
             >
+                {loadError ? (
+                    <View style={[styles.errorBanner, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}>
+                        <Text style={styles.errorText}>{loadError}</Text>
+                    </View>
+                ) : null}
+
                 {/* PROFILE TAB */}
                 {activeTab === 'profile' && (
                     <View style={styles.tabContent}>
@@ -551,8 +580,13 @@ const ProfileScreen = ({ navigation }) => {
                         <Text style={styles.sectionTitle}>🏅 Your Achievements</Text>
                         <Text style={styles.sectionSubtitle}>Unlock badges by solving problems</Text>
 
-                        <View style={styles.badgeGrid}>
-                            {(badges.length > 0 ? badges : getDefaultBadges()).map((badge) => (
+                        {badgesLoadError ? (
+                            <View style={styles.emptyState}>
+                                <Text style={styles.emptyText}>{badgesLoadError}</Text>
+                            </View>
+                        ) : badges.length > 0 ? (
+                            <View style={styles.badgeGrid}>
+                            {badges.map((badge) => (
                                 <View key={badge.id} style={[styles.badgeCard, badge.isEarned && styles.badgeEarned]}>
                                     <View style={[styles.badgeIconBox, badge.isEarned && styles.badgeIconEarned]}>
                                         <Text style={styles.badgeIconText}>{getBadgeIcon(badge.name)}</Text>
@@ -571,7 +605,12 @@ const ProfileScreen = ({ navigation }) => {
                                     )}
                                 </View>
                             ))}
-                        </View>
+                            </View>
+                        ) : (
+                            <View style={styles.emptyState}>
+                                <Text style={styles.emptyText}>No achievements are available yet.</Text>
+                            </View>
+                        )}
                     </View>
                 )}
 
@@ -599,6 +638,8 @@ const styles = StyleSheet.create({
     tabText: { fontSize: 13, color: '#94a3b8' },
     tabTextActive: { color: '#f8fafc', fontWeight: '600' },
     tabContent: { paddingHorizontal: 16 },
+    errorBanner: { marginHorizontal: 16, marginBottom: 12, padding: 12, borderWidth: 1, borderRadius: 10 },
+    errorText: { color: '#ef4444', fontSize: 13 },
     profileCard: { backgroundColor: '#1e293b', borderRadius: 16, padding: 20, alignItems: 'center', marginBottom: 16, borderWidth: 1, borderColor: '#334155' },
     avatarContainer: { marginBottom: 12, position: 'relative' },
     avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center' },

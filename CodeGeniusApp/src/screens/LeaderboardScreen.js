@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import ScreenHeader from '../components/ScreenHeader';
 
 const LeaderboardScreen = () => {
     const { user } = useAuth();
@@ -23,18 +24,23 @@ const LeaderboardScreen = () => {
     const [topThree, setTopThree] = useState([]);
     const [userRank, setUserRank] = useState(0);
     const [badges, setBadges] = useState([]);
-    const [userStats, setUserStats] = useState({ problemsSolved: 0, accuracy: 0, currentStreak: 0 });
+    const [leaderboardError, setLeaderboardError] = useState('');
+    const [badgesError, setBadgesError] = useState('');
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const { theme } = useTheme();
 
     const fetchLeaderboard = useCallback(async () => {
         setLoading(true);
+        setLeaderboardError('');
         try {
             const response = await api.get(`/leaderboard?period=${timeFilter}&limit=50`);
             const data = response.data;
-            setLeaderboardData(data.leaderboard || []);
-            setTopThree(data.topThree || data.leaderboard?.slice(0, 3) || []);
+            if (!Array.isArray(data?.leaderboard)) {
+                throw new Error('Invalid leaderboard response');
+            }
+            setLeaderboardData(data.leaderboard);
+            setTopThree(Array.isArray(data.topThree) ? data.topThree : data.leaderboard.slice(0, 3));
 
             // Get user rank
             if (user?.id) {
@@ -42,62 +48,40 @@ const LeaderboardScreen = () => {
                     const rankResponse = await api.get(`/leaderboard/rank/${user.id}`);
                     setUserRank(rankResponse.data?.rank || 0);
                 } catch (e) {
-                    const idx = data.leaderboard?.findIndex(u => u.id === user.id);
+                    const idx = data.leaderboard.findIndex(u => String(u.id) === String(user.id));
                     setUserRank(idx >= 0 ? idx + 1 : 0);
                 }
             }
         } catch (error) {
-            console.log('Using demo leaderboard data');
-            const demoData = [
-                { id: 1, name: 'Sarah Johnson', initials: 'SJ', points: 15200, problemsSolved: 145, accuracy: 96, level: 'Platinum' },
-                { id: 2, name: 'Michael Chen', initials: 'MC', points: 12800, problemsSolved: 120, accuracy: 92, level: 'Gold' },
-                { id: 3, name: 'Emma Wilson', initials: 'EW', points: 11500, problemsSolved: 108, accuracy: 89, level: 'Gold' },
-                { id: 4, name: 'James Brown', initials: 'JB', points: 9800, problemsSolved: 95, accuracy: 87, level: 'Silver' },
-                { id: 5, name: 'Alex Kumar', initials: 'AK', points: 8500, problemsSolved: 82, accuracy: 84, level: 'Silver' },
-            ];
-            setLeaderboardData(demoData);
-            setTopThree(demoData.slice(0, 3));
-            setUserRank(15);
+            console.error('Failed to fetch leaderboard:', error);
+            setLeaderboardData([]);
+            setTopThree([]);
+            setUserRank(0);
+            setLeaderboardError('Leaderboard could not be loaded. Pull down to retry.');
         } finally {
             setLoading(false);
         }
     }, [timeFilter, user?.id]);
 
     const fetchBadges = useCallback(async () => {
+        setBadgesError('');
         try {
             if (user?.id) {
-                const [badgeResponse, statsResponse] = await Promise.all([
-                    api.get(`/users/badges/${user.id}`),
-                    api.get(`/users/stats/${user.id}`),
-                ]);
-
-                const stats = statsResponse.data?.stats || { problemsSolved: 0, accuracy: 0, currentStreak: 0 };
-                setUserStats(stats);
-
-                const badgesWithProgress = (badgeResponse.data?.badges || []).map(badge => {
-                    let progress = badge.progress || 0;
-                    if (progress === 0 && !badge.isEarned) {
-                        const reqValue = badge.requirementValue || 1;
-                        switch (badge.requirementType) {
-                            case 'problems_solved':
-                                progress = Math.min(100, Math.round((stats.problemsSolved / reqValue) * 100));
-                                break;
-                            case 'accuracy_rate':
-                                progress = Math.min(100, Math.round((stats.accuracy / reqValue) * 100));
-                                break;
-                            case 'streak':
-                                progress = Math.min(100, Math.round((stats.currentStreak / reqValue) * 100));
-                                break;
-                        }
-                    }
-                    return { ...badge, progress: badge.isEarned ? 100 : progress };
-                });
-                setBadges(badgesWithProgress);
+                const badgeResponse = await api.get(`/users/badges/${user.id}`);
+                if (!Array.isArray(badgeResponse.data?.badges)) {
+                    throw new Error('Invalid badges response');
+                }
+                setBadges(badgeResponse.data.badges);
             }
         } catch (error) {
-            console.log('Using demo badges');
-            setUserStats({ problemsSolved: 12, accuracy: 85, currentStreak: 5 });
+            console.error('Failed to fetch badges:', error);
             setBadges([]);
+            setBadgesError('Achievements could not be loaded. Pull down to retry.');
+            return;
+        }
+        if (!user?.id) {
+            setBadges([]);
+            setBadgesError('Achievements could not be loaded because the signed-in user is missing.');
         }
     }, [user?.id]);
 
@@ -128,13 +112,6 @@ const LeaderboardScreen = () => {
         };
         return icons[name] || '🏅';
     };
-
-    const getDefaultBadges = () => [
-        { id: 1, name: 'Bronze', description: 'Solve 10 problems', color: 'bronze', requirementValue: 10, progress: Math.min(100, (userStats.problemsSolved / 10) * 100), isEarned: userStats.problemsSolved >= 10 },
-        { id: 2, name: 'Silver', description: 'Solve 25 problems', color: 'silver', requirementValue: 25, progress: Math.min(100, (userStats.problemsSolved / 25) * 100), isEarned: userStats.problemsSolved >= 25 },
-        { id: 3, name: 'Gold', description: 'Solve 50 problems', color: 'gold', requirementValue: 50, progress: Math.min(100, (userStats.problemsSolved / 50) * 100), isEarned: userStats.problemsSolved >= 50 },
-        { id: 4, name: 'Platinum', description: 'Solve 100 problems', color: 'platinum', requirementValue: 100, progress: Math.min(100, (userStats.problemsSolved / 100) * 100), isEarned: userStats.problemsSolved >= 100 },
-    ];
 
     const renderLeaderboardItem = ({ item, index }) => (
         <View style={[styles.leaderboardRow, item.id === user?.id && styles.currentUserRow]}>
@@ -196,16 +173,17 @@ const LeaderboardScreen = () => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             {/* Header */}
-            <View style={styles.header}>
-                <View style={styles.headerLeft}>
-                    <Text style={[styles.title, { color: theme.text }]}>Leaderboard & Badges</Text>
-                    <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Compete with developers and earn achievements.</Text>
-                </View>
-                <View style={styles.rankIndicator}>
-                    <Text style={styles.rankLabel}>🏅</Text>
-                    <Text style={styles.rankValue}>#{userRank || '-'}</Text>
-                </View>
-            </View>
+            <ScreenHeader
+                title="Leaderboard"
+                screenKey="Leaderboard"
+                theme={theme}
+                rightContent={
+                    <View style={styles.rankIndicator}>
+                        <Text style={styles.rankLabel}>🏅</Text>
+                        <Text style={styles.rankValue}>#{userRank || '-'}</Text>
+                    </View>
+                }
+            />
 
             {/* Tabs */}
             <View style={[styles.tabs, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}>
@@ -326,7 +304,9 @@ const LeaderboardScreen = () => {
                         leaderboardData.map((item, index) => renderUserRow(item, index + 1))
                     ) : (
                         <View style={styles.emptyState}>
-                            <Text style={styles.emptyText}>No rankings yet. Be the first to solve problems!</Text>
+                            <Text style={styles.emptyText}>
+                                {leaderboardError || 'No rankings yet. Be the first to solve problems!'}
+                            </Text>
                         </View>
                     )}
                     <View style={styles.bottomPadding} />
@@ -342,8 +322,13 @@ const LeaderboardScreen = () => {
                         <Text style={styles.badgesSubtitle}>Unlock badges by solving problems and improving your skills</Text>
                     </View>
 
+                    {badgesError ? (
+                        <View style={styles.emptyState}>
+                            <Text style={styles.emptyText}>{badgesError}</Text>
+                        </View>
+                    ) : badges.length > 0 ? (
                     <View style={styles.badgeGrid}>
-                        {(badges.length > 0 ? badges : getDefaultBadges()).map((badge) => (
+                        {badges.map((badge) => (
                             <View key={badge.id} style={[styles.badgeCard, badge.isEarned && styles.badgeEarned]}>
                                 <View style={[styles.badgeIconContainer, badge.isEarned && styles.badgeIconEarned]}>
                                     <Text style={styles.badgeIconText}>{getBadgeIcon(badge.name)}</Text>
@@ -363,6 +348,11 @@ const LeaderboardScreen = () => {
                             </View>
                         ))}
                     </View>
+                    ) : (
+                        <View style={styles.emptyState}>
+                            <Text style={styles.emptyText}>No achievements are available yet.</Text>
+                        </View>
+                    )}
                     <View style={styles.bottomPadding} />
                 </ScrollView>
             )}

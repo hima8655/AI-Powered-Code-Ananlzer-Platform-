@@ -30,6 +30,28 @@ export const authenticateToken = (req, res, next) => {
     });
 };
 
+export const requireAdmin = async (req, res, next) => {
+    if (!req.user?.id) {
+        return res.status(401).json({ error: "Authentication required" });
+    }
+
+    try {
+        const result = await query("SELECT role FROM users WHERE id = $1", [req.user.id]);
+        if (result.rows.length === 0) {
+            return res.status(401).json({ error: "User account not found" });
+        }
+        if (result.rows[0].role !== "Admin") {
+            return res.status(403).json({ error: "Admin access required" });
+        }
+
+        req.user.role = result.rows[0].role;
+        return next();
+    } catch (error) {
+        console.error("Admin authorization error:", error);
+        return res.status(500).json({ error: "Failed to authorize admin request" });
+    }
+};
+
 // ========================
 // REGISTER
 // ========================

@@ -12,7 +12,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import ScreenHeader from '../components/ScreenHeader';
 
 const ProblemSolvingScreen = () => {
     // Problem generation state
@@ -28,9 +30,9 @@ const ProblemSolvingScreen = () => {
     const [solution, setSolution] = useState('');
     const [checking, setChecking] = useState(false);
     const [result, setResult] = useState(null);
-    const [testResults, setTestResults] = useState([]);
     const [aiFeedback, setAiFeedback] = useState(null);
 
+    const { user } = useAuth();
     const { theme } = useTheme();
 
     const difficulties = ['Easy', 'Medium', 'Hard'];
@@ -50,7 +52,6 @@ const ProblemSolvingScreen = () => {
         setGenerating(true);
         setProblem(null);
         setResult(null);
-        setTestResults([]);
         setAiFeedback(null);
         setSolution('');
 
@@ -74,13 +75,13 @@ const ProblemSolvingScreen = () => {
         }
     };
 
-    // Run tests (quick check)
+    // Code is evaluated by the backend when the solution is submitted.
     const runTests = () => {
         if (!solution.trim()) {
             Alert.alert('Error', 'Please write your solution first!');
             return;
         }
-        setResult({ type: 'info', message: '✓ Code executed! Submit to see full test results and AI feedback.' });
+        setResult({ type: 'info', message: 'On-device execution is unavailable. Submit your solution for evaluation.' });
     };
 
     // Submit solution for full AI check
@@ -100,6 +101,7 @@ const ProblemSolvingScreen = () => {
 
         try {
             const response = await api.post('/problem-check', {
+                userId: user?.id,
                 language: solutionLang,
                 problem: problem.title,
                 description: problem.description,
@@ -109,37 +111,30 @@ const ProblemSolvingScreen = () => {
             });
 
             const data = response.data;
-
-            if (data.allPassed) {
-                setResult({ type: 'success', message: '✅ All tests passed! Great job!' });
-                setTestResults([
-                    { id: 1, passed: true },
-                    { id: 2, passed: true },
-                    { id: 3, passed: true },
-                ]);
-            } else {
-                setResult({ type: 'error', message: data.result || '❌ Some tests failed.' });
-                setTestResults([
-                    { id: 1, passed: true },
-                    { id: 2, passed: true },
-                    { id: 3, passed: false },
-                ]);
+            if (data?.evaluated === false) {
+                setResult({ type: 'info', message: data.result || 'The solution could not be evaluated. Please try again.' });
+                setAiFeedback(null);
+                return;
+            }
+            if (typeof data?.correct !== 'boolean') {
+                throw new Error(data?.result || 'The evaluation service returned an invalid response.');
             }
 
-            // Set AI feedback from response or generate default
+            const feedback = data.feedback || {};
+            setResult({
+                type: data.correct ? 'success' : 'error',
+                message: data.result || feedback.feedback || 'Evaluation completed.',
+            });
+
             setAiFeedback({
-                score: data.score || 75,
-                suggestions: data.suggestions || [
-                    'Your solution handles most cases correctly.',
-                    'Consider edge cases for better coverage.',
-                    'Time complexity can be improved.',
-                ],
-                optimizedSolution: data.optimizedSolution || '// Optimized solution will appear here',
+                score: feedback.score ?? data.score ?? 0,
+                suggestions: Array.isArray(feedback.suggestions) ? feedback.suggestions : [],
+                optimizedSolution: feedback.optimizedSolution || '',
             });
 
         } catch (error) {
             console.error('Check error:', error);
-            Alert.alert('Error', 'Failed to check solution. Please try again.');
+            Alert.alert('Error', error.response?.data?.error || error.message || 'Failed to check solution. Please try again.');
         } finally {
             setChecking(false);
         }
@@ -147,12 +142,14 @@ const ProblemSolvingScreen = () => {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                style={styles.scrollView}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="always"
+                keyboardDismissMode="none"
+            >
                 {/* Header */}
-                <View style={styles.header}>
-                    <Text style={[styles.title, { color: theme.text }]}>Problem Solving</Text>
-                    <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Practice AI-generated coding challenges.</Text>
-                </View>
+                <ScreenHeader title="Problem Solving" screenKey="ProblemSolving" theme={theme} />
 
                 {/* Controls Row */}
                 <View style={styles.controlsRow}>
@@ -342,22 +339,6 @@ const ProblemSolvingScreen = () => {
                             </View>
                         )}
 
-                        {/* Test Results */}
-                        {testResults.length > 0 && (
-                            <View style={styles.testResultsBox}>
-                                <Text style={styles.testResultsTitle}>📋 Test Results</Text>
-                                <Text style={styles.testResultsCount}>
-                                    {testResults.filter(t => t.passed).length}/{testResults.length} test cases passed
-                                </Text>
-                                <View style={styles.progressBar}>
-                                    <View style={[
-                                        styles.progressFill,
-                                        { width: `${(testResults.filter(t => t.passed).length / testResults.length) * 100}%` }
-                                    ]} />
-                                </View>
-                            </View>
-                        )}
-
                         {/* AI Feedback */}
                         {aiFeedback && (
                             <View style={styles.aiFeedbackBox}>
@@ -365,10 +346,14 @@ const ProblemSolvingScreen = () => {
                                     <Text style={styles.aiFeedbackTitle}>💡 AI Feedback</Text>
                                     <Text style={styles.aiScore}>Score: {aiFeedback.score}/100</Text>
                                 </View>
-                                <Text style={styles.suggestionsTitle}>Suggestions:</Text>
-                                {aiFeedback.suggestions.map((s, i) => (
-                                    <Text key={i} style={styles.suggestionText}>• {s}</Text>
-                                ))}
+                                {aiFeedback.suggestions.length > 0 && (
+                                    <>
+                                        <Text style={styles.suggestionsTitle}>Suggestions:</Text>
+                                        {aiFeedback.suggestions.map((s, i) => (
+                                            <Text key={i} style={styles.suggestionText}>• {s}</Text>
+                                        ))}
+                                    </>
+                                )}
                                 {aiFeedback.optimizedSolution && (
                                     <>
                                         <Text style={styles.suggestionsTitle}>Optimized Solution:</Text>

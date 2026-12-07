@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
     View,
     Text,
@@ -15,6 +15,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
+import ScreenHeader from '../components/ScreenHeader';
 
 const CodeAnalyzerScreen = ({ navigation }) => {
     const [inputCode, setInputCode] = useState('');
@@ -24,6 +25,8 @@ const CodeAnalyzerScreen = ({ navigation }) => {
     const [analysisResult, setAnalysisResult] = useState(null);
     const [error, setError] = useState('');
     const { theme } = useTheme();
+    const scrollViewRef = useRef(null);
+    const resultsYRef = useRef(0);
 
     const languages = ['JavaScript', 'Python', 'C++', 'Java'];
     const tabs = ['explanation', 'errors', 'complexity', 'flowchart', 'optimized'];
@@ -73,6 +76,11 @@ const CodeAnalyzerScreen = ({ navigation }) => {
             });
 
             setAnalysisResult(response.data);
+
+            // Scroll to results card after layout
+            setTimeout(() => {
+                scrollViewRef.current?.scrollTo({ y: resultsYRef.current - 16, animated: true });
+            }, 200);
         } catch (err) {
             console.error('Analysis error:', err);
             setError('Failed to analyze code. Please check your connection.');
@@ -144,22 +152,27 @@ const CodeAnalyzerScreen = ({ navigation }) => {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                ref={scrollViewRef}
+                style={styles.scrollView}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="always"
+                keyboardDismissMode="none"
+            >
                 {/* Header */}
-                <View style={styles.header}>
-                    <View style={styles.headerRow}>
-                        <View>
-                            <Text style={[styles.title, { color: theme.text }]}>Code Analyzer</Text>
-                            <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Get AI-powered insights for your code</Text>
-                        </View>
+                <ScreenHeader
+                    title="Code Analyzer"
+                    screenKey="Tools"
+                    theme={theme}
+                    rightContent={
                         <TouchableOpacity
                             style={styles.converterButton}
                             onPress={() => navigation.navigate('CodeConverter')}
                         >
                             <Text style={styles.converterButtonText}>🔄 Convert</Text>
                         </TouchableOpacity>
-                    </View>
-                </View>
+                    }
+                />
 
                 {/* Code Input Card */}
                 <View style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}>
@@ -245,7 +258,10 @@ const CodeAnalyzerScreen = ({ navigation }) => {
                 </View>
 
                 {/* Results Card */}
-                <View style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}>
+                <View
+                    onLayout={(e) => { resultsYRef.current = e.nativeEvent.layout.y; }}
+                    style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}
+                >
                     <Text style={[styles.cardTitle, { color: theme.text }]}>Analysis Results</Text>
                     <Text style={[styles.cardSubtitle, { color: theme.textSecondary }]}>AI-powered insights about your code</Text>
 

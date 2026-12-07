@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { getLeaderboard, getUserRank, getUserBadges, getCurrentUser, getUserStats } from "../services/api";
 import "../App.css";
+import "./Leaderboard.css";
 
 function Leaderboard() {
   const [activeTab, setActiveTab] = useState("leaderboard");
@@ -119,7 +120,7 @@ function Leaderboard() {
   };
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard-container leaderboard-page">
       {/* PAGE HEADER */}
       <div className="leaderboard-header-row">
         <h1 className="welcome-text leaderboard-title">Leaderboard & Badges</h1>

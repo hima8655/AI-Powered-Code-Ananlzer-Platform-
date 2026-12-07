@@ -44,8 +44,8 @@ const CodeConverterScreen = ({ navigation }) => {
         try {
             const response = await api.post('/convert', {
                 inputCode: sourceCode,
-                sourceLanguage: fromLanguage,
-                targetLanguage: toLanguage,
+                inputLang: fromLanguage,
+                outputLang: toLanguage,
             });
 
             setConvertedCode(response.data?.convertedCode || response.data?.code || response.data || '');
@@ -102,7 +102,12 @@ const CodeConverterScreen = ({ navigation }) => {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                style={styles.scrollView}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="always"
+                keyboardDismissMode="none"
+            >
                 {/* Header */}
                 <View style={styles.header}>
                     <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>

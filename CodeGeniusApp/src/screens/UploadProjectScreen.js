@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import ScreenHeader from '../components/ScreenHeader';
 
 const UploadProjectScreen = () => {
     const { user } = useAuth();
@@ -23,6 +24,7 @@ const UploadProjectScreen = () => {
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [loadError, setLoadError] = useState('');
     const [showUploadModal, setShowUploadModal] = useState(false);
 
     // Filters
@@ -48,6 +50,7 @@ const UploadProjectScreen = () => {
 
     const fetchProjects = async () => {
         setLoading(true);
+        setLoadError('');
         try {
             const response = await api.get('/projects', {
                 params: {
@@ -56,14 +59,15 @@ const UploadProjectScreen = () => {
                     sort: sortBy,
                 },
             });
-            setProjects(response.data?.projects || response.data || []);
+            const projectList = response.data?.projects ?? response.data;
+            if (!Array.isArray(projectList)) {
+                throw new Error('Invalid projects response');
+            }
+            setProjects(projectList);
         } catch (error) {
-            console.log('Using sample projects');
-            setProjects([
-                { id: 1, title: 'Weather App', author: 'John Doe', description: 'A simple weather application with API integration', language: 'JavaScript', tags: ['React', 'API'], views: 245, likes: 32, createdAt: new Date().toISOString() },
-                { id: 2, title: 'ML Image Classifier', author: 'Jane Smith', description: 'Deep learning model for image classification', language: 'Python', tags: ['TensorFlow', 'ML'], views: 189, likes: 45, createdAt: new Date().toISOString() },
-                { id: 3, title: 'Chat Application', author: 'Bob Wilson', description: 'Real-time chat app with WebSocket', language: 'JavaScript', tags: ['Node.js', 'Socket.io'], views: 312, likes: 67, createdAt: new Date().toISOString() },
-            ]);
+            console.error('Failed to fetch projects:', error);
+            setProjects([]);
+            setLoadError('Projects could not be loaded. Check your connection and try again.');
         } finally {
             setLoading(false);
         }
@@ -159,18 +163,19 @@ const UploadProjectScreen = () => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             {/* Header */}
-            <View style={styles.header}>
-                <View>
-                    <Text style={[styles.title, { color: theme.text }]}>Project Gallery</Text>
-                    <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Share and discover amazing projects</Text>
-                </View>
-                <TouchableOpacity
-                    style={styles.uploadButton}
-                    onPress={() => setShowUploadModal(true)}
-                >
-                    <Text style={styles.uploadButtonText}>➕ Upload</Text>
-                </TouchableOpacity>
-            </View>
+            <ScreenHeader
+                title="Projects"
+                screenKey="Upload"
+                theme={theme}
+                rightContent={
+                    <TouchableOpacity
+                        style={styles.uploadButton}
+                        onPress={() => setShowUploadModal(true)}
+                    >
+                        <Text style={styles.uploadButtonText}>➕ Upload</Text>
+                    </TouchableOpacity>
+                }
+            />
 
             {/* Filters */}
             <View style={styles.filterSection}>
@@ -239,9 +244,14 @@ const UploadProjectScreen = () => {
                     }
                     ListEmptyComponent={
                         <View style={styles.emptyContainer}>
-                            <Text style={styles.emptyIcon}>📁</Text>
-                            <Text style={styles.emptyText}>No projects found</Text>
-                            <Text style={styles.emptySubtext}>Be the first to upload a project!</Text>
+                            <Text style={styles.emptyIcon}>{loadError ? '⚠️' : '📁'}</Text>
+                            <Text style={styles.emptyText}>{loadError ? 'Unable to load projects' : 'No projects found'}</Text>
+                            <Text style={styles.emptySubtext}>{loadError || 'Be the first to upload a project!'}</Text>
+                            {loadError ? (
+                                <TouchableOpacity style={styles.retryButton} onPress={fetchProjects}>
+                                    <Text style={styles.retryButtonText}>Try again</Text>
+                                </TouchableOpacity>
+                            ) : null}
                         </View>
                     }
                 />
@@ -256,7 +266,11 @@ const UploadProjectScreen = () => {
             >
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
-                        <ScrollView showsVerticalScrollIndicator={false}>
+                        <ScrollView
+                            showsVerticalScrollIndicator={false}
+                            keyboardShouldPersistTaps="always"
+                            keyboardDismissMode="none"
+                        >
                             <View style={styles.modalHeader}>
                                 <Text style={styles.modalTitle}>📤 Upload Project</Text>
                                 <TouchableOpacity onPress={() => setShowUploadModal(false)}>
@@ -517,6 +531,18 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: '#94a3b8',
         marginTop: 4,
+    },
+    retryButton: {
+        marginTop: 14,
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: 8,
+        backgroundColor: '#6366f1',
+    },
+    retryButtonText: {
+        color: '#f8fafc',
+        fontSize: 13,
+        fontWeight: '600',
     },
     modalOverlay: {
         flex: 1,

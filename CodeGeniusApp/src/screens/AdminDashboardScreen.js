@@ -15,10 +15,12 @@ import * as Sharing from 'expo-sharing';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { adminAPI } from '../services/api';
+import { useDrawer } from '../context/DrawerContext';
 
 const AdminDashboardScreen = () => {
     const { user, logout } = useAuth();
     const { theme, isDark, toggleTheme } = useTheme();
+    const { openDrawer, setActiveScreen } = useDrawer();
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [exporting, setExporting] = useState(false);
@@ -163,9 +165,25 @@ const AdminDashboardScreen = () => {
             >
                 {/* Header */}
                 <View style={styles.header}>
-                    <View>
-                        <Text style={[styles.title, { color: theme.text }]}>Admin Dashboard</Text>
-                        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Platform analytics and management</Text>
+                    <View style={styles.headerTitleRow}>
+                        <TouchableOpacity
+                            accessibilityRole="button"
+                            accessibilityLabel="Open admin navigation"
+                            style={styles.hamburgerBtn}
+                            onPress={() => {
+                                setActiveScreen('AdminDashboard');
+                                openDrawer();
+                            }}
+                            activeOpacity={0.7}
+                        >
+                            <View style={styles.hamburgerLine} />
+                            <View style={[styles.hamburgerLine, styles.hamburgerLineMid]} />
+                            <View style={styles.hamburgerLine} />
+                        </TouchableOpacity>
+                        <View style={styles.headerTitle}>
+                            <Text style={[styles.title, { color: theme.text }]}>Admin Dashboard</Text>
+                            <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Platform analytics and management</Text>
+                        </View>
                     </View>
                     <View style={styles.adminBadge}>
                         <Text style={styles.adminBadgeText}>👤 {user?.fullName || 'Admin'}</Text>
@@ -280,8 +298,13 @@ const styles = StyleSheet.create({
     container: { flex: 1 },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     loadingText: { fontSize: 14, marginTop: 12 },
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingHorizontal: 16, paddingTop: 16, marginBottom: 16 },
-    title: { fontSize: 24, fontWeight: 'bold' },
+    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, marginBottom: 16 },
+    headerTitleRow: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 },
+    headerTitle: { flex: 1, flexShrink: 1 },
+    hamburgerBtn: { width: 38, height: 38, borderRadius: 9, backgroundColor: 'rgba(99,102,241,0.13)', borderWidth: 1, borderColor: 'rgba(99,102,241,0.3)', justifyContent: 'center', alignItems: 'center', marginRight: 10, flexShrink: 0 },
+    hamburgerLine: { width: 17, height: 2.5, backgroundColor: '#818cf8', borderRadius: 2, marginVertical: 2 },
+    hamburgerLineMid: { width: 11, alignSelf: 'flex-start' },
+    title: { fontSize: 20, fontWeight: 'bold' },
     subtitle: { fontSize: 14, marginTop: 4 },
     adminBadge: { backgroundColor: '#6366f1', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
     adminBadgeText: { fontSize: 12, fontWeight: '600', color: '#f8fafc' },

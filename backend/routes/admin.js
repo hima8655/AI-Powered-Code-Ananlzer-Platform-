@@ -1,7 +1,9 @@
 import express from "express";
 import { query } from "../config/db.js";
+import { authenticateToken, requireAdmin } from "./auth.js";
 
 const router = express.Router();
+router.use(authenticateToken, requireAdmin);
 
 // ========================
 // GET PLATFORM STATISTICS

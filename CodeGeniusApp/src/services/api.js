@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 // Change this to your backend URL
 // For local development, use your computer's IP address (not localhost)
 // Get your IP by running: ipconfig (Windows) or ifconfig (Mac/Linux)
-const API_BASE_URL = 'http://10.71.95.47:4000/api';
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.182.5.16:4000/api';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -85,6 +85,11 @@ export const adminAPI = {
     getActivity: (limit = 5) => api.get(`/admin/activity?limit=${limit}`),
     getPopularProblems: (limit = 3) => api.get(`/admin/popular-problems?limit=${limit}`),
     exportData: () => api.get('/admin/export'),
+    getReports: (filter = 'all') =>
+        filter === 'all' ? api.get('/reports') : api.get(`/reports?status=${filter}`),
+    updateReport: (id, status) =>
+        api.put(`/reports/${id}`, { status }),
+    deleteReport: (id) => api.delete(`/reports/${id}`),
 };
 
 export default api;

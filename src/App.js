@@ -41,6 +41,11 @@ function App() {
 
   // Wrapper for setPage that refreshes dashboard when navigating to it
   const handleSetPage = (newPage) => {
+    const requestedPage = typeof newPage === "string" ? newPage : newPage?.name;
+    if (userRole === "Admin" && ["analyzer", "converter", "problemSolving"].includes(requestedPage)) {
+      setPage("admin");
+      return;
+    }
     if (newPage === "dashboard") {
       setDashboardKey(prev => prev + 1); // Force Dashboard refresh
     }
@@ -179,9 +184,9 @@ function App() {
             {/* Main content area */}
             <main className="app-main-content">
               {page === "dashboard" && <Dashboard key={dashboardKey} setPage={handleSetPage} />}
-              {page === "analyzer" && <CodeAnalyzer />}
-              {page === "converter" && <CodeConverter />}
-              {(page === "problemSolving" || page?.name === "problemSolving") && (
+              {page === "analyzer" && userRole !== "Admin" && <CodeAnalyzer />}
+              {page === "converter" && userRole !== "Admin" && <CodeConverter />}
+              {(page === "problemSolving" || page?.name === "problemSolving") && userRole !== "Admin" && (
                 <ProblemSolving problemData={page?.problem} />
               )}
               {page === "leaderboard" && <Leaderboard />}
@@ -189,7 +194,7 @@ function App() {
               {page === "profile" && <ProfileSettings isDark={isDarkTheme} toggleTheme={toggleTheme} setIsLoggedIn={setIsLoggedIn} setPage={handleSetPage} onLogout={handleLogout} />}
               {page === "settings" && <Settings isDark={isDarkTheme} toggleTheme={toggleTheme} setIsLoggedIn={setIsLoggedIn} setPage={handleSetPage} />}
               {page === "admin" && userRole === "Admin" && <AdminDashboard onLogout={handleLogout} isDark={isDarkTheme} toggleTheme={toggleTheme} setPage={handleSetPage} />}
-              {page === "reports" && userRole === "Admin" && <AdminReports />}
+              {page === "reports" && userRole === "Admin" && <AdminReports setPage={handleSetPage} />}
               {page === "adminUsers" && userRole === "Admin" && <AdminUsers setPage={handleSetPage} />}
               {page === "notifications" && <NotificationsPage setPage={handleSetPage} />}
               {page === "connections" && <ConnectionsPage setPage={handleSetPage} />}

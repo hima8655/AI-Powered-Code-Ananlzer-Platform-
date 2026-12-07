@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useDrawer } from '../context/DrawerContext';
 import AnimatedBorder from '../components/AnimatedBorder';
 import api from '../services/api';
 import ReportModal from '../components/ReportModal';
@@ -18,9 +19,15 @@ import ReportModal from '../components/ReportModal';
 const DashboardScreen = ({ navigation }) => {
     const { user } = useAuth();
     const { theme } = useTheme();
+    const { openDrawer, setActiveScreen } = useDrawer();
+
+    useEffect(() => {
+        setActiveScreen('Dashboard');
+    }, []);
 
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [loadError, setLoadError] = useState('');
     const [reportModalVisible, setReportModalVisible] = useState(false);
     const [stats, setStats] = useState({
         problemsSolved: 0,
@@ -38,6 +45,7 @@ const DashboardScreen = ({ navigation }) => {
 
     const fetchDashboardData = async () => {
         setLoading(true);
+        setLoadError('');
         try {
             // Fetch user stats
             const statsResponse = await api.get(`/users/stats/${user?.id}`);
@@ -51,21 +59,8 @@ const DashboardScreen = ({ navigation }) => {
                 setActivities(activityResponse.data.activities);
             }
         } catch (error) {
-            console.log('Using demo dashboard data');
-            // Demo data fallback
-            setStats({
-                problemsSolved: 12,
-                totalPoints: 1250,
-                accuracy: 85,
-                currentLevel: 'Silver',
-                currentXp: 450,
-                xpToNextLevel: 1000,
-            });
-            setActivities([
-                { id: 1, type: 'problem_solved', description: 'Solved Two Sum problem', time: new Date().toISOString() },
-                { id: 2, type: 'code_analyzed', description: 'Analyzed Python script', time: new Date(Date.now() - 3600000).toISOString() },
-                { id: 3, type: 'login', description: 'Logged in', time: new Date(Date.now() - 86400000).toISOString() },
-            ]);
+            console.error('Failed to fetch dashboard data:', error);
+            setLoadError('Dashboard data could not be loaded. Pull down to retry.');
         } finally {
             setLoading(false);
         }
@@ -154,12 +149,27 @@ const DashboardScreen = ({ navigation }) => {
                 }
             >
                 {/* Header */}
-                <View style={styles.header}>
-                    <View>
+                <View style={styles.headerRow}>
+                    <TouchableOpacity
+                        style={styles.hamburgerBtn}
+                        onPress={openDrawer}
+                        activeOpacity={0.7}
+                    >
+                        <View style={styles.hamburgerLine} />
+                        <View style={[styles.hamburgerLine, styles.hamburgerLineMid]} />
+                        <View style={styles.hamburgerLine} />
+                    </TouchableOpacity>
+                    <View style={styles.headerTextBox}>
                         <Text style={[styles.greeting, { color: theme.text }]}>Welcome back, {user?.fullName?.split(' ')[0] || 'Coder'}! 👋</Text>
                         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Here's what's happening with your coding journey today.</Text>
                     </View>
                 </View>
+
+                {loadError ? (
+                    <View style={[styles.errorBanner, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}>
+                        <Text style={styles.errorText}>{loadError}</Text>
+                    </View>
+                ) : null}
 
                 {/* Stats Grid */}
                 <View style={styles.statsGrid}>
@@ -366,25 +376,70 @@ const styles = StyleSheet.create({
         color: '#94a3b8',
         marginTop: 12,
     },
+    errorBanner: {
+        marginHorizontal: 16,
+        marginBottom: 12,
+        padding: 12,
+        borderWidth: 1,
+        borderRadius: 10,
+    },
+    errorText: {
+        color: '#ef4444',
+        fontSize: 13,
+    },
     header: {
-        padding: 16,
-        paddingBottom: 8,
+        backgroundColor: 'transparent',
+    },
+    headerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+    },
+    hamburgerBtn: {
+        width: 42,
+        height: 42,
+        borderRadius: 10,
+        backgroundColor: 'rgba(99,102,241,0.12)',
+        borderWidth: 1,
+        borderColor: 'rgba(99,102,241,0.3)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 14,
+        flexShrink: 0,
+    },
+    hamburgerLine: {
+        width: 20,
+        height: 2.5,
+        backgroundColor: '#818cf8',
+        borderRadius: 2,
+        marginVertical: 2.5,
+    },
+    hamburgerLineMid: {
+        width: 13,
+        alignSelf: 'flex-start',
+        marginLeft: 0,
+    },
+    headerTextBox: {
+        flex: 1,
     },
     greeting: {
-        fontSize: 22,
-        fontWeight: 'bold',
+        fontSize: 20,
+        fontWeight: '700',
         color: '#f8fafc',
-        marginBottom: 4,
+        marginBottom: 3,
+        flexShrink: 1,
     },
     subtitle: {
-        fontSize: 14,
+        fontSize: 13,
         color: '#94a3b8',
-        lineHeight: 20,
+        lineHeight: 19,
     },
     statsGrid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        paddingHorizontal: 12,
+        paddingHorizontal: 16,
+        marginTop: 8,
         justifyContent: 'space-between',
     },
     statCard: {

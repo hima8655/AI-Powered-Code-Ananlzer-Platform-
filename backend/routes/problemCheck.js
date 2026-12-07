@@ -19,7 +19,7 @@ router.post("/", async (req, res) => {
   } = req.body;
 
   if (!userSolution) {
-    return res.json({ result: "⚠️ No solution provided.", saved: false });
+    return res.json({ result: "⚠️ No solution provided.", evaluated: false, saved: false });
   }
 
   // Ensure arrays are properly defined
@@ -32,7 +32,7 @@ router.post("/", async (req, res) => {
   // Validate user ID early
   if (!parsedUserId || isNaN(parsedUserId)) {
     console.log(`⚠️ Invalid or missing userId: ${userId}`);
-    return res.json({ result: "⚠️ Please log in to track your progress.", saved: false });
+    return res.json({ result: "⚠️ Please log in to track your progress.", evaluated: false, saved: false });
   }
 
   console.log(`📝 Checking solution for problem: ${problem} by user: ${parsedUserId}`);
@@ -344,6 +344,7 @@ ${userSolution}
     // Return comprehensive response with stats update info
     res.json({
       result: finalMessage,
+      evaluated: true,
       saved: statsUpdated,
       correct: finalCorrect,
       score: finalScore,
@@ -361,111 +362,15 @@ ${userSolution}
     console.error("❌ CHECK ERROR:", err.message);
     console.error("Full error:", err.response?.data || err);
 
-    // FALLBACK: Gemini API failed — do NOT assume correctness
-    let statsUpdated = false;
-
-    if (parsedUserId && problem) {
-      try {
-        console.log("⚠️ API failed, recording attempt without correctness...");
-
-        // API failed — we cannot judge correctness, give minimal points
-        const isCorrect = false;
-        const pointsEarned = 2; // Minimal points for attempting
-
-        // 1. Find or create problem
-        let problemId;
-        const problemCheck = await query(
-          "SELECT id FROM problems WHERE title = $1",
-          [problem]
-        );
-
-        if (problemCheck.rows.length > 0) {
-          problemId = problemCheck.rows[0].id;
-        } else {
-          const newProblem = await query(
-            `INSERT INTO problems 
-             (title, description, difficulty, language, is_generated_by_ai, points_reward)
-             VALUES ($1, $2, $3, $4, TRUE, 15)
-             RETURNING id`,
-            [problem, description || 'AI Generated Problem', 'Medium', language]
-          );
-          problemId = newProblem.rows[0].id;
-        }
-
-        // 2. Update user stats
-        const updateResult = await query(
-          `UPDATE users SET 
-            total_points = COALESCE(total_points, 0) + $1,
-            experience_points = COALESCE(experience_points, 0) + $1,
-            current_xp = COALESCE(current_xp, 0) + $1,
-            total_submissions = COALESCE(total_submissions, 0) + 1,
-            updated_at = NOW()
-          WHERE id = $2
-          RETURNING id, total_points, problems_solved, current_xp, accuracy_rate`,
-          [pointsEarned, parsedUserId]
-        );
-
-        if (updateResult.rows.length > 0) {
-          console.log(`✅ Fallback stats saved:`, updateResult.rows[0]);
-          statsUpdated = true;
-
-          // Update level
-          const newTotalXp = parseInt(updateResult.rows[0].current_xp) || 0;
-          let newLevel = 'Bronze';
-          let xpToNext = 1000;
-
-          if (newTotalXp >= 5000) {
-            newLevel = 'Platinum';
-            xpToNext = 0;
-          } else if (newTotalXp >= 2500) {
-            newLevel = 'Gold';
-            xpToNext = 5000 - newTotalXp;
-          } else if (newTotalXp >= 1000) {
-            newLevel = 'Silver';
-            xpToNext = 2500 - newTotalXp;
-          } else {
-            xpToNext = 1000 - newTotalXp;
-          }
-
-          await query(
-            `UPDATE users SET current_level = $1, xp_to_next_level = $2 WHERE id = $3`,
-            [newLevel, Math.max(0, xpToNext), parsedUserId]
-          );
-        }
-
-        // 3. Log activity
-        await query(
-          `INSERT INTO activity_logs (user_id, activity_type, description, created_at)
-           VALUES ($1, $2, $3, NOW())`,
-          [parsedUserId, 'problem_solved', `Solved: ${problem} (Accepted - Fallback)`]
-        );
-
-        // 4. Record in problem_attempts (for Insights/Heatmap/Skills)
-        try {
-          await query(
-            `INSERT INTO problem_attempts 
-             (user_id, problem_id, language, is_correct, xp_earned, attempted_at)
-             VALUES ($1, $2, $3, $4, $5, NOW())`,
-            [parsedUserId, problemId, language || 'JavaScript', true, pointsEarned]
-          );
-          console.log(`📊 Fallback: Added to problem_attempts for insights`);
-        } catch (attemptErr) {
-          console.error("Failed to insert problem_attempt:", attemptErr.message);
-        }
-
-      } catch (dbErr) {
-        console.error("❌ Fallback save also failed:", dbErr.message);
-      }
-    }
-
     res.json({
-      result: `⚠️ Could not evaluate solution (AI service unavailable). Attempt recorded.`,
-      saved: statsUpdated,
-      correct: false,
-      score: 0,
-      pointsEarned: statsUpdated ? 2 : 0,
+      result: "⚠️ Could not evaluate solution (AI service unavailable). Please try again.",
+      evaluated: false,
+      saved: false,
+      correct: null,
+      score: null,
+      pointsEarned: 0,
       feedback: {
-        score: 0,
+        score: null,
         feedback: 'AI evaluation service is temporarily unavailable. Please try again.',
         errorExplanation: '',
         suggestions: ['Try submitting again in a moment.'],

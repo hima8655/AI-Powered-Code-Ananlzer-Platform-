@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="0" x2="1390" y2="960" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B0D12"/>
+      <stop offset="1" stop-color="#10121A"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9B75FF"/>
+      <stop offset="1" stop-color="#7047E8"/>
+    </linearGradient>
+    <linearGradient id="progress" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#A68AFF"/>
+      <stop offset="1" stop-color="#7352E8"/>
+    </linearGradient>
+    <linearGradient id="chartFill" x1="0" y1="405" x2="0" y2="572" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8D6BFF" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#8D6BFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000" flood-opacity=".22"/>
+    </filter>
+    <style>
+      .text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .muted { fill: #8F96A8; }
+      .soft { fill: #B5BBC9; }
+      .white { fill: #F4F5FA; }
+      .line { stroke: #252834; }
+      .card { fill: #151720; stroke: #262936; }
+      .small { font-size: 12px; }
+      .label { font-size: 13px; font-weight: 500; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="960" rx="14" fill="url(#bg)"/>
+
+  <!-- Sidebar -->
+  <rect x="0" y="0" width="232" height="960" fill="#0D0F15"/>
+  <path d="M231.5 0V960" stroke="#252732"/>
+  <g class="text">
+    <rect x="27" y="24" width="36" height="36" rx="11" fill="#1C1930" stroke="#3B2E67"/>
+    <path d="M35 42.5 42.1 33l7 9.5-7 9.5-7.1-9.5Z" stroke="#A88BFF" stroke-width="2"/>
+    <path d="M38.4 42.5h7.3" stroke="#57D7B3" stroke-width="2" stroke-linecap="round"/>
+    <text x="73" y="46" class="white" font-size="17" font-weight="700">Code<tspan fill="#A88BFF">Genius</tspan></text>
+    <text x="28" y="101" class="muted" font-size="10" font-weight="700" letter-spacing="1.5">WORKSPACE</text>
+
+    <rect x="16" y="117" width="200" height="42" rx="11" fill="#211C35"/>
+    <rect x="16" y="127" width="3" height="22" rx="1.5" fill="#9B79FF"/>
+    <rect x="33" y="129" width="17" height="17" rx="4" stroke="#B29AFF" stroke-width="1.5"/>
+    <path d="M37 137.5h9M41.5 133v9" stroke="#B29AFF" stroke-width="1.4" stroke-linecap="round"/>
+    <text x="62" y="144" fill="#D6C9FF" font-size="13" font-weight="600">Overview</text>
+
+    <circle cx="41" cy="188" r="8" stroke="#7D8494" stroke-width="1.5"/>
+    <path d="m38 188 2 2 4-4" stroke="#7D8494" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="192" class="soft label">Practice</text>
+    <path d="M37 222h9l-4.5-8-4.5 8Z" stroke="#7D8494" stroke-width="1.4" stroke-linejoin="round"/>
+    <text x="62" y="222" class="soft label">AI Analyzer</text>
+    <rect x="34" y="242" width="15" height="12" rx="3" stroke="#7D8494" stroke-width="1.4"/>
+    <path d="M34 247h15M39 239v6M44 239v6" stroke="#7D8494" stroke-width="1.3"/>
+    <text x="62" y="253" class="soft label">Code Converter</text>
+    <text x="28" y="300" class="muted" font-size="10" font-weight="700" letter-spacing="1.5">COMPETE</text>
+    <path d="M41 320v14M34 324h14l-2 7h-10l-2-7ZM41 334v4M37 338h8" stroke="#7D8494" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="332" class="soft label">Contests</text>
+    <path d="M35 365h12M37 361h8l2 12H35l2-12ZM39 358h4" stroke="#7D8494" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="373" class="soft label">Leaderboard</text>
+    <text x="28" y="421" class="muted" font-size="10" font-weight="700" letter-spacing="1.5">PERSONAL</text>
+    <circle cx="41" cy="446" r="7" stroke="#7D8494" stroke-width="1.4"/>
+    <path d="M41 442v5l3 2" stroke="#7D8494" stroke-width="1.3" stroke-linecap="round"/>
+    <text x="62" y="450" class="soft label">Activity</text>
+    <circle cx="41" cy="486" r="7" stroke="#7D8494" stroke-width="1.4"/>
+    <path d="M41 482v8M37 486h8" stroke="#7D8494" stroke-width="1.3" stroke-linecap="round"/>
+    <text x="62" y="490" class="soft label">Settings</text>
+    <path d="M24 902h184" stroke="#252732"/>
+    <circle cx="43" cy="934" r="15" fill="#252036" stroke="#44366D"/>
+    <text x="43" y="939" text-anchor="middle" fill="#C5B3FF" font-size="12" font-weight="700">H</text>
+    <text x="68" y="931" class="white" font-size="12" font-weight="600">Himanshu</text>
+    <text x="68" y="948" class="muted" font-size="11">Bronze member</text>
+    <circle cx="199" cy="934" r="2" fill="#858B9B"/>
+    <circle cx="199" cy="941" r="2" fill="#858B9B"/>
+    <circle cx="199" cy="948" r="2" fill="#858B9B"/>
+  </g>
+
+  <!-- Header -->
+  <rect x="232" y="0" width="1208" height="76" fill="#0D0F15" fill-opacity=".92"/>
+  <path d="M232 75.5H1440" stroke="#252732"/>
+  <g class="text">
+    <rect x="266" y="18" width="390" height="40" rx="11" fill="#151720" stroke="#292D3A"/>
+    <circle cx="286" cy="37" r="6" stroke="#858B9B" stroke-width="1.5"/>
+    <path d="m290.5 41.5 4 4" stroke="#858B9B" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="307" y="42" class="muted" font-size="12">Search problems, users, contests...</text>
+    <rect x="605" y="27" width="34" height="21" rx="5" fill="#20232D"/>
+    <text x="622" y="41" text-anchor="middle" class="muted" font-size="10">⌘ K</text>
+    <text x="807" y="42" class="soft" font-size="12">Projects</text>
+    <text x="884" y="42" class="soft" font-size="12">Community</text>
+    <text x="987" y="42" class="soft" font-size="12">Saved</text>
+    <text x="1045" y="42" class="soft" font-size="12">Insights</text>
+    <circle cx="1330" cy="38" r="20" fill="#171A24" stroke="#292D3A"/>
+    <path d="M1323 41h14l-2-2v-4a5 5 0 0 0-10 0v4l-2 2ZM1328 44a2 2 0 0 0 4 0" stroke="#B8BECC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1338" cy="25" r="4" fill="#9B79FF"/>
+    <circle cx="1381" cy="38" r="20" fill="#171A24" stroke="#292D3A"/>
+    <path d="M1381 37a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM1374 46c.5-3.1 3.1-5 7-5s6.5 1.9 7 5" stroke="#B8BECC" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Main content heading -->
+  <g class="text">
+    <text x="270" y="126" class="white" font-size="24" font-weight="700">Good morning, Himanshu <tspan fill="#F6C46D">✦</tspan></text>
+    <text x="270" y="151" class="muted" font-size="13">Ready to make progress? Your next challenge is waiting.</text>
+    <rect x="1212" y="103" width="192" height="42" rx="10" fill="url(#violet)"/>
+    <path d="M1231 124h13M1237.5 117.5v13" stroke="white" stroke-width="1.7" stroke-linecap="round"/>
+    <text x="1253" y="128" fill="white" font-size="12" font-weight="600">Start practicing</text>
+  </g>
+
+  <!-- Profile / level card -->
+  <g filter="url(#shadow)">
+    <rect x="266" y="176" width="1138" height="130" rx="16" fill="#171923" stroke="#2B2E3A"/>
+  </g>
+  <g class="text">
+    <circle cx="316" cy="231" r="29" fill="#262036" stroke="#5B4789"/>
+    <text x="316" y="238" text-anchor="middle" fill="#D7C8FF" font-size="20" font-weight="700">H</text>
+    <circle cx="337" cy="251" r="5" fill="#54D6A9" stroke="#171923" stroke-width="3"/>
+    <text x="363" y="215" class="white" font-size="16" font-weight="650">Your learning journey</text>
+    <text x="363" y="237" class="muted" font-size="12">Bronze league <tspan fill="#555C6C">•</tspan> Level 1</text>
+    <rect x="363" y="253" width="310" height="7" rx="3.5" fill="#292C38"/>
+    <rect x="363" y="253" width="102" height="7" rx="3.5" fill="url(#progress)"/>
+    <text x="363" y="279" class="muted" font-size="11">320 XP</text>
+    <text x="673" y="279" text-anchor="end" class="muted" font-size="11">1,000 XP to Silver</text>
+    <path d="M724 198v85" stroke="#2A2D38"/>
+    <rect x="762" y="204" width="46" height="46" rx="14" fill="#32251C"/>
+    <text x="785" y="234" text-anchor="middle" font-size="22">🔥</text>
+    <text x="823" y="222" class="white" font-size="19" font-weight="700">1 day</text>
+    <text x="823" y="243" class="muted" font-size="11">Current streak</text>
+    <rect x="984" y="204" width="46" height="46" rx="14" fill="#25213B"/>
+    <path d="m998 228 6 6 12-14" stroke="#A68AFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1045" y="222" class="white" font-size="19" font-weight="700">0%</text>
+    <text x="1045" y="243" class="muted" font-size="11">Accuracy</text>
+    <rect x="1183" y="204" width="46" height="46" rx="14" fill="#1D2D2A"/>
+    <path d="M1197 233v-7l6-5 6 5v7h-12ZM1200 233v-6h6v6" stroke="#58D8B1" stroke-width="1.7" stroke-linejoin="round"/>
+    <text x="1244" y="222" class="white" font-size="19" font-weight="700">0</text>
+    <text x="1244" y="243" class="muted" font-size="11">Solved</text>
+  </g>
+
+  <!-- Main two-column cards -->
+  <!-- Focus card -->
+  <g filter="url(#shadow)">
+    <rect x="266" y="328" width="716" height="282" rx="16" class="card"/>
+  </g>
+  <g class="text">
+    <text x="294" y="363" class="white" font-size="15" font-weight="650">Today's focus</text>
+    <text x="294" y="385" class="muted" font-size="12">A small daily win adds up. Keep your momentum going.</text>
+    <rect x="294" y="405" width="660" height="173" rx="12" fill="#11131A" stroke="#2A2D39"/>
+    <rect x="316" y="427" width="48" height="48" rx="13" fill="#28213D"/>
+    <path d="M330 452a10 10 0 1 1 12 8M340 443l3 5-6 2" stroke="#AF96FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="382" y="443" class="white" font-size="15" font-weight="650">Daily coding challenge</text>
+    <text x="382" y="465" class="muted" font-size="12">Reverse a Linked List</text>
+    <rect x="382" y="482" width="64" height="22" rx="11" fill="#222630"/>
+    <circle cx="396" cy="493" r="3" fill="#53D7AB"/>
+    <text x="405" y="497" class="soft" font-size="10">Easy</text>
+    <rect x="455" y="482" width="83" height="22" rx="11" fill="#222630"/>
+    <text x="496.5" y="497" text-anchor="middle" class="soft" font-size="10">15–20 min</text>
+    <rect x="780" y="431" width="150" height="42" rx="10" fill="url(#violet)"/>
+    <text x="855" y="457" text-anchor="middle" fill="white" font-size="12" font-weight="600">Continue solving  →</text>
+    <path d="M316 528h616" stroke="#282B36"/>
+    <circle cx="326" cy="551" r="9" fill="#1F2C2A"/>
+    <path d="m322 551 3 3 5-6" stroke="#59D6AA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="345" y="555" class="soft" font-size="11">You've solved 1 problem recently</text>
+    <text x="919" y="555" text-anchor="end" fill="#B59AFF" font-size="11" font-weight="600">View all</text>
+  </g>
+
+  <!-- Performance card -->
+  <g filter="url(#shadow)">
+    <rect x="1002" y="328" width="402" height="282" rx="16" class="card"/>
+  </g>
+  <g class="text">
+    <text x="1030" y="363" class="white" font-size="15" font-weight="650">Your performance</text>
+    <text x="1376" y="362" text-anchor="end" class="muted" font-size="11">This week</text>
+    <text x="1030" y="410" class="muted" font-size="11">PROBLEMS SOLVED</text>
+    <text x="1030" y="445" class="white" font-size="28" font-weight="700">0</text>
+    <text x="1052" y="444" class="muted" font-size="12">of 50 goal</text>
+    <rect x="1030" y="461" width="346" height="6" rx="3" fill="#292C38"/>
+    <rect x="1030" y="461" width="4" height="6" rx="3" fill="#A68AFF"/>
+    <path d="M1030 496h346" stroke="#292C38"/>
+    <text x="1030" y="523" class="muted" font-size="11">WEEKLY ACTIVITY</text>
+    <path d="M1036 574c30-13 42-16 67-8 22 7 37-3 58-19 25-18 40-3 62 2 26 6 41-13 62-24 22-12 40-7 64-20 11-6 19-9 27-12v72h-340v11Z" fill="url(#chartFill)"/>
+    <path d="M1036 574c30-13 42-16 67-8 22 7 37-3 58-19 25-18 40-3 62 2 26 6 41-13 62-24 22-12 40-7 64-20 11-6 19-9 27-12" stroke="#9D7AFF" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="1376" cy="493" r="4" fill="#B69DFF" stroke="#211A35" stroke-width="3"/>
+    <text x="1030" y="596" class="muted" font-size="9">MON</text>
+    <text x="1088" y="596" class="muted" font-size="9">TUE</text>
+    <text x="1147" y="596" class="muted" font-size="9">WED</text>
+    <text x="1206" y="596" class="muted" font-size="9">THU</text>
+    <text x="1265" y="596" class="muted" font-size="9">FRI</text>
+    <text x="1324" y="596" class="muted" font-size="9">SAT</text>
+    <text x="1376" y="596" text-anchor="end" class="muted" font-size="9">SUN</text>
+  </g>
+
+  <!-- Lower row -->
+  <g filter="url(#shadow)">
+    <rect x="266" y="632" width="716" height="260" rx="16" class="card"/>
+    <rect x="1002" y="632" width="402" height="260" rx="16" class="card"/>
+  </g>
+  <g class="text">
+    <text x="294" y="668" class="white" font-size="15" font-weight="650">Recent activity</text>
+    <text x="954" y="667" text-anchor="end" fill="#B59AFF" font-size="11" font-weight="600">See activity  →</text>
+    <path d="M318 706v142" stroke="#303340" stroke-width="1.5"/>
+    <circle cx="318" cy="713" r="6" fill="#59D6AA" stroke="#1B3A32" stroke-width="4"/>
+    <text x="342" y="710" class="white" font-size="12" font-weight="600">Solved Reverse a Linked List</text>
+    <rect x="562" y="697" width="53" height="19" rx="9.5" fill="#1B302B"/>
+    <text x="588.5" y="710" text-anchor="middle" fill="#61D8AF" font-size="9" font-weight="600">+20 XP</text>
+    <text x="342" y="731" class="muted" font-size="11">Today <tspan fill="#5D6372">•</tspan> Easy</text>
+    <circle cx="318" cy="764" r="6" fill="#A58AFF" stroke="#2A2340" stroke-width="4"/>
+    <text x="342" y="761" class="white" font-size="12" font-weight="600">Joined Weekly Contest #450</text>
+    <rect x="566" y="748" width="61" height="19" rx="9.5" fill="#202C39"/>
+    <text x="596.5" y="761" text-anchor="middle" fill="#76C9F0" font-size="9" font-weight="600">Rank #128</text>
+    <text x="342" y="782" class="muted" font-size="11">2 days ago</text>
+    <circle cx="318" cy="815" r="6" fill="#8BA3FF" stroke="#242A41" stroke-width="4"/>
+    <text x="342" y="812" class="white" font-size="12" font-weight="600">Analyzed 3 solutions with AI</text>
+    <rect x="535" y="799" width="53" height="19" rx="9.5" fill="#1B302B"/>
+    <text x="561.5" y="812" text-anchor="middle" fill="#61D8AF" font-size="9" font-weight="600">+15 XP</text>
+    <text x="342" y="833" class="muted" font-size="11">3 days ago</text>
+    <circle cx="318" cy="866" r="6" fill="#737B8E" stroke="#252834" stroke-width="4"/>
+    <text x="342" y="863" class="white" font-size="12" font-weight="600">Started your coding journey</text>
+    <text x="342" y="884" class="muted" font-size="11">3 days ago</text>
+
+    <text x="1030" y="668" class="white" font-size="15" font-weight="650">Quick actions</text>
+    <text x="1030" y="691" class="muted" font-size="11">Jump back into your workflow</text>
+    <rect x="1030" y="713" width="346" height="67" rx="12" fill="#11131A" stroke="#292D39"/>
+    <rect x="1046" y="728" width="37" height="37" rx="10" fill="#25213A"/>
+    <path d="M1056 752v-10l8.5 5-8.5 5Z" fill="#B69DFF"/>
+    <text x="1096" y="741" class="white" font-size="12" font-weight="600">Practice problems</text>
+    <text x="1096" y="758" class="muted" font-size="10">Build your skills one problem at a time</text>
+    <text x="1355" y="752" text-anchor="end" class="soft" font-size="17">→</text>
+    <rect x="1030" y="792" width="346" height="67" rx="12" fill="#11131A" stroke="#292D39"/>
+    <rect x="1046" y="807" width="37" height="37" rx="10" fill="#1D2B31"/>
+    <path d="M1055 826h18M1064 817v18M1058 820l12 12M1070 820l-12 12" stroke="#69D4D4" stroke-width="1.4" stroke-linecap="round"/>
+    <text x="1096" y="820" class="white" font-size="12" font-weight="600">Analyze with AI</text>
+    <text x="1096" y="837" class="muted" font-size="10">Get clear insights on your code</text>
+    <text x="1355" y="831" text-anchor="end" class="soft" font-size="17">→</text>
+  </g>
+
+  <g class="text">
+    <text x="266" y="929" class="muted" font-size="10">CODEGENIUS <tspan fill="#4F5564">•</tspan> KEEP LEARNING, ONE LINE AT A TIME</text>
+    <text x="1404" y="929" text-anchor="end" class="muted" font-size="10">Dashboard concept</text>
+  </g>
+</svg>

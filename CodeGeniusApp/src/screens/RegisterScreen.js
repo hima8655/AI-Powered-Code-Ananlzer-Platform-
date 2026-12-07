@@ -69,12 +69,15 @@ const RegisterScreen = ({ navigation }) => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                enabled={Platform.OS === 'ios'}
+                behavior="padding"
                 style={styles.keyboardView}
             >
                 <ScrollView
                     contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="always"
+                    keyboardDismissMode="none"
                 >
                     <View style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}>
                         {/* Header */}

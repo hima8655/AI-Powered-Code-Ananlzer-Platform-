@@ -371,12 +371,13 @@ body:not(.dark-theme) .gal-empty-title { color: #0f172a; }
 body:not(.dark-theme) .gal-empty-sub { color: #64748b; }
 .dark-theme .gal-empty-sub { color: var(--text-secondary); }
 
-/* ── 6. COLLAB REQUESTS FLOATER ── */
-.gal-requests-floater {
-  position: absolute;
-  top: 10px;
-  right: 15px;
-  z-index: 10;
+/* ── 6. COLLAB REQUESTS BUTTON ── */
+.gal-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
 }
 .gal-req-btn {
   padding: 10px 22px;
@@ -455,6 +456,14 @@ body:not(.dark-theme) .gal-spinner { border-color: #e2e8f0; border-top-color: #4
 }
 @media (max-width: 768px) {
   .gal-header { flex-direction: column; gap: 16px; }
+  .gal-header-actions { width: 100%; }
   .gal-btn-upload { width: 100%; }
+  .gal-header-actions .gal-btn-upload { width: auto; flex: 1; }
+  .gal-header-actions .gal-req-btn { flex: 1; justify-content: center; }
   .gal-stats-strip { overflow-x: auto; white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  .gal-header-actions { flex-direction: column; align-items: stretch; }
+  .gal-header-actions .gal-btn-upload,
+  .gal-header-actions .gal-req-btn { width: 100%; flex: none; }
 }

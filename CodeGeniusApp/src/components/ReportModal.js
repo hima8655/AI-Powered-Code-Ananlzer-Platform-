@@ -71,7 +71,8 @@ const ReportModal = ({ visible, onClose }) => {
             onRequestClose={onClose}
         >
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                enabled={Platform.OS === 'ios'}
+                behavior="padding"
                 style={styles.modalOverlay}
             >
                 <View style={styles.modalContent}>
@@ -89,7 +90,11 @@ const ReportModal = ({ visible, onClose }) => {
                             <Text style={styles.successText}>Thank you for your feedback.</Text>
                         </View>
                     ) : (
-                        <ScrollView showsVerticalScrollIndicator={false}>
+                        <ScrollView
+                            showsVerticalScrollIndicator={false}
+                            keyboardShouldPersistTaps="always"
+                            keyboardDismissMode="none"
+                        >
                             <View style={styles.typeGrid}>
                                 {reportTypes.map((type) => (
                                     <TouchableOpacity

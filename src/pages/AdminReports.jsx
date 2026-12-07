@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { API_BASE } from "../services/api";
 import "../App.css";
 
-function AdminReports() {
+function AdminReports({ setPage }) {
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState("all");
@@ -68,6 +68,22 @@ function AdminReports() {
 
     return (
         <div className="dashboard-container">
+            <button
+                onClick={() => setPage("admin")}
+                style={{
+                    padding: "8px 16px",
+                    marginBottom: "20px",
+                    background: "var(--bg-secondary, #1e293b)",
+                    border: "1px solid #334155",
+                    color: "var(--text-primary, #e2e8f0)",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                    fontSize: "0.85rem",
+                    fontWeight: "500",
+                }}
+            >
+                ← Back to Dashboard
+            </button>
             <h1 className="welcome-text">📋 User Reports</h1>
             <p className="sub-text">Manage bug reports and feature requests from users.</p>
 

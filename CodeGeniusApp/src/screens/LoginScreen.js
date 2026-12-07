@@ -19,9 +19,8 @@ import { useTheme } from '../context/ThemeContext';
 const LoginScreen = ({ navigation }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState('User');
     const [showPassword, setShowPassword] = useState(false);
-    const [rememberMe, setRememberMe] = useState(false);
+    const [rememberMe, setRememberMe] = useState(true);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const { login } = useAuth();
@@ -42,7 +41,7 @@ const LoginScreen = ({ navigation }) => {
         }
 
         setLoading(true);
-        const result = await login(email, password);
+        const result = await login(email, password, rememberMe);
         setLoading(false);
 
         if (!result.success) {
@@ -57,12 +56,15 @@ const LoginScreen = ({ navigation }) => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                enabled={Platform.OS === 'ios'}
+                behavior="padding"
                 style={styles.keyboardView}
             >
                 <ScrollView
                     contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="always"
+                    keyboardDismissMode="none"
                 >
                     <View style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.border }]}>
                         {/* Header */}
@@ -112,27 +114,6 @@ const LoginScreen = ({ navigation }) => {
                             </TouchableOpacity>
                         </View>
 
-                        {/* Role Selector */}
-                        <Text style={[styles.label, { color: theme.textSecondary }]}>Role</Text>
-                        <View style={styles.roleSelector}>
-                            <TouchableOpacity
-                                style={[styles.roleButton, role === 'User' && styles.roleButtonActive]}
-                                onPress={() => setRole('User')}
-                            >
-                                <Text style={[styles.roleButtonText, role === 'User' && styles.roleButtonTextActive]}>
-                                    User
-                                </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.roleButton, role === 'Admin' && styles.roleButtonActive]}
-                                onPress={() => setRole('Admin')}
-                            >
-                                <Text style={[styles.roleButtonText, role === 'Admin' && styles.roleButtonTextActive]}>
-                                    Admin
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-
                         {/* Remember Me & Forgot */}
                         <View style={styles.optionsRow}>
                             <View style={styles.rememberRow}>
@@ -145,8 +126,10 @@ const LoginScreen = ({ navigation }) => {
                                 />
                                 <Text style={styles.rememberText}>Remember me</Text>
                             </View>
-                            <TouchableOpacity>
-                                <Text style={styles.forgotText}>Forgot?</Text>
+                            <TouchableOpacity
+                                onPress={() => Alert.alert('Password reset', 'Password reset is not available in the Android app yet. Please use the web app.')}
+                            >
+                                <Text style={styles.forgotText}>Forgot password?</Text>
                             </TouchableOpacity>
                         </View>
 
@@ -280,33 +263,6 @@ const styles = StyleSheet.create({
     },
     showButtonText: {
         fontSize: 14,
-        color: '#7c3aed',
-        fontWeight: '600',
-    },
-    roleSelector: {
-        flexDirection: 'row',
-        marginBottom: 16,
-    },
-    roleButton: {
-        flex: 1,
-        backgroundColor: '#f8fafc',
-        borderWidth: 2,
-        borderColor: '#e2e8f0',
-        borderRadius: 12,
-        padding: 14,
-        alignItems: 'center',
-        marginRight: 8,
-    },
-    roleButtonActive: {
-        borderColor: '#7c3aed',
-        backgroundColor: '#7c3aed20',
-    },
-    roleButtonText: {
-        fontSize: 15,
-        fontWeight: '500',
-        color: '#64748b',
-    },
-    roleButtonTextActive: {
         color: '#7c3aed',
         fontWeight: '600',
     },

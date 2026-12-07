@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text, View, StyleSheet } from 'react-native';
 
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { DrawerProvider } from '../context/DrawerContext';
+import SidebarDrawer from '../components/SidebarDrawer';
+import AdminSidebarDrawer from '../components/AdminSidebarDrawer';
 
 // Screens
 import LoginScreen from '../screens/LoginScreen';
@@ -13,13 +16,14 @@ import DashboardScreen from '../screens/DashboardScreen';
 import LeaderboardScreen from '../screens/LeaderboardScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import ProblemSolvingScreen from '../screens/ProblemSolvingScreen';
+import ProblemDetailScreen from '../screens/ProblemDetailScreen';
 import CodeAnalyzerScreen from '../screens/CodeAnalyzerScreen';
 import CodeConverterScreen from '../screens/CodeConverterScreen';
 import UploadProjectScreen from '../screens/UploadProjectScreen';
 import AdminDashboardScreen from '../screens/AdminDashboardScreen';
+import AdminReportsScreen from '../screens/AdminReportsScreen';
 
 const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
 
 // Auth Stack - Login/Register screens
 const AuthStack = () => (
@@ -34,172 +38,49 @@ const AuthStack = () => (
     </Stack.Navigator>
 );
 
-// Tools Stack - Analyzer + Converter
-const ToolsStack = () => (
+// Main Stack - All user screens (with custom sidebar drawer)
+const MainStack = () => (
+    <Stack.Navigator
+        screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: '#0f172a' },
+            animation: 'slide_from_right',
+        }}
+    >
+        <Stack.Screen name="Dashboard" component={DashboardScreen} />
+        <Stack.Screen name="ProblemSolving" component={ProblemSolvingScreen} />
+        <Stack.Screen name="ProblemDetail" component={ProblemDetailScreen} />
+        <Stack.Screen name="Tools" component={CodeAnalyzerScreen} />
+        <Stack.Screen name="CodeConverter" component={CodeConverterScreen} />
+        <Stack.Screen name="Upload" component={UploadProjectScreen} />
+        <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
+        <Stack.Screen name="Profile" component={ProfileScreen} />
+    </Stack.Navigator>
+);
+
+// Admin Stack - Admin-only screens
+const AdminStack = () => (
     <Stack.Navigator
         screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: '#0f172a' },
         }}
     >
-        <Stack.Screen name="CodeAnalyzer" component={CodeAnalyzerScreen} />
-        <Stack.Screen name="CodeConverter" component={CodeConverterScreen} />
+        <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
+        <Stack.Screen name="AdminReports" component={AdminReportsScreen} />
+        <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
+        <Stack.Screen name="Upload" component={UploadProjectScreen} />
+        <Stack.Screen name="Profile" component={ProfileScreen} />
     </Stack.Navigator>
-);
-
-// Main Tabs - After login
-const MainTabs = () => (
-    <Tab.Navigator
-        screenOptions={{
-            headerShown: false,
-            tabBarStyle: {
-                backgroundColor: '#1e293b',
-                borderTopColor: '#334155',
-                borderTopWidth: 1,
-                height: 64,
-                paddingBottom: 10,
-                paddingTop: 8,
-            },
-            tabBarActiveTintColor: '#6366f1',
-            tabBarInactiveTintColor: '#64748b',
-            tabBarLabelStyle: {
-                fontSize: 10,
-                fontWeight: '500',
-            },
-        }}
-    >
-        <Tab.Screen
-            name="Dashboard"
-            component={DashboardScreen}
-            options={{
-                tabBarLabel: 'Home',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>🏠</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="ProblemSolving"
-            component={ProblemSolvingScreen}
-            options={{
-                tabBarLabel: 'Problems',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>💡</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="Tools"
-            component={ToolsStack}
-            options={{
-                tabBarLabel: 'Analyzer',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>🔍</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="Upload"
-            component={UploadProjectScreen}
-            options={{
-                tabBarLabel: 'Projects',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>📁</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="Leaderboard"
-            component={LeaderboardScreen}
-            options={{
-                tabBarLabel: 'Ranks',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>🏆</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="Profile"
-            component={ProfileScreen}
-            options={{
-                tabBarLabel: 'Profile',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>👤</Text>
-                ),
-            }}
-        />
-    </Tab.Navigator>
-);
-
-// Admin Tabs - For admin users
-const AdminTabs = () => (
-    <Tab.Navigator
-        screenOptions={{
-            headerShown: false,
-            tabBarStyle: {
-                backgroundColor: '#1e293b',
-                borderTopColor: '#334155',
-                borderTopWidth: 1,
-                height: 64,
-                paddingBottom: 10,
-                paddingTop: 8,
-            },
-            tabBarActiveTintColor: '#6366f1',
-            tabBarInactiveTintColor: '#64748b',
-            tabBarLabelStyle: {
-                fontSize: 10,
-                fontWeight: '500',
-            },
-        }}
-    >
-        <Tab.Screen
-            name="AdminDashboard"
-            component={AdminDashboardScreen}
-            options={{
-                tabBarLabel: 'Dashboard',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>📊</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="Leaderboard"
-            component={LeaderboardScreen}
-            options={{
-                tabBarLabel: 'Users',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>👥</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="Upload"
-            component={UploadProjectScreen}
-            options={{
-                tabBarLabel: 'Projects',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>📁</Text>
-                ),
-            }}
-        />
-        <Tab.Screen
-            name="Profile"
-            component={ProfileScreen}
-            options={{
-                tabBarLabel: 'Settings',
-                tabBarIcon: ({ focused }) => (
-                    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>⚙️</Text>
-                ),
-            }}
-        />
-    </Tab.Navigator>
 );
 
 // Main Navigator
 const AppNavigator = () => {
     const { isLoggedIn, loading, user } = useAuth();
+    const { isLoading: themeLoading } = useTheme();
+    const navigationRef = useRef(null);
 
-    if (loading) {
+    if (loading || themeLoading) {
         return (
             <View style={styles.loadingContainer}>
                 <Text style={styles.logo}>{'</>'}</Text>
@@ -208,24 +89,23 @@ const AppNavigator = () => {
         );
     }
 
-    // Check if user is admin (case-insensitive)
     const isAdmin = user?.role?.toLowerCase() === 'admin';
-    console.log('User role:', user?.role, 'isAdmin:', isAdmin);
 
     return (
-        <NavigationContainer>
-            {isLoggedIn ? (isAdmin ? <AdminTabs /> : <MainTabs />) : <AuthStack />}
+        <NavigationContainer ref={navigationRef}>
+            {isLoggedIn ? (
+                <DrawerProvider navigationRef={navigationRef}>
+                    {isAdmin ? <AdminStack /> : <MainStack />}
+                    {isAdmin ? <AdminSidebarDrawer /> : <SidebarDrawer />}
+                </DrawerProvider>
+            ) : (
+                <AuthStack />
+            )}
         </NavigationContainer>
     );
 };
 
 const styles = StyleSheet.create({
-    tabIcon: {
-        fontSize: 20,
-    },
-    tabIconActive: {
-        transform: [{ scale: 1.1 }],
-    },
     loadingContainer: {
         flex: 1,
         justifyContent: 'center',

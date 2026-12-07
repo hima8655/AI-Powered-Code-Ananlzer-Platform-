@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
 import "./ContestList.css";
-import { getCurrentUser } from "../services/api";
+import { API_BASE } from "../services/api";
 
 function AdminContestList({ setPage }) {
     const [contests, setContests] = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState("all");
-    const currentUser = getCurrentUser();
-
     useEffect(() => {
         fetchContests();
     }, [activeTab]);
@@ -15,7 +13,7 @@ function AdminContestList({ setPage }) {
     const fetchContests = async () => {
         setLoading(true);
         try {
-            let url = "http://localhost:4000/api/contests";
+            let url = `${API_BASE}/contests`;
             const params = new URLSearchParams();
 
             if (activeTab === "upcoming") params.append("status", "UPCOMING");
@@ -41,7 +39,7 @@ function AdminContestList({ setPage }) {
         if (!window.confirm("Are you sure you want to delete this contest? This action cannot be undone.")) return;
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:4000/api/contests/${id}`, {
+            const res = await fetch(`${API_BASE}/contests/${id}`, {
                 method: "DELETE",
                 headers: { Authorization: `Bearer ${token}` }
             });

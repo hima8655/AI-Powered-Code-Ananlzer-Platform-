@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const login = async (email, password) => {
+    const login = async (email, password, rememberMe = true) => {
         try {
             console.log('Attempting login for:', email);
             const response = await authAPI.login(email, password);
@@ -38,8 +38,13 @@ export const AuthProvider = ({ children }) => {
 
             const { token, user: userData } = response.data;
 
-            await SecureStore.setItemAsync('token', token);
-            await SecureStore.setItemAsync('user', JSON.stringify(userData));
+            if (rememberMe) {
+                await SecureStore.setItemAsync('token', token);
+                await SecureStore.setItemAsync('user', JSON.stringify(userData));
+            } else {
+                await SecureStore.deleteItemAsync('token');
+                await SecureStore.deleteItemAsync('user');
+            }
 
             setUser(userData);
             setIsLoggedIn(true);

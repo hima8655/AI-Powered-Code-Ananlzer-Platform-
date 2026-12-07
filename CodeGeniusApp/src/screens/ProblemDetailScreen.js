@@ -12,7 +12,8 @@ import {
     Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { problemsAPI } from '../services/api';
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
 const ProblemDetailScreen = ({ route, navigation }) => {
@@ -22,6 +23,7 @@ const ProblemDetailScreen = ({ route, navigation }) => {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [showHint, setShowHint] = useState(false);
+    const { user } = useAuth();
     const { theme } = useTheme();
 
     const languages = [
@@ -51,29 +53,38 @@ const ProblemDetailScreen = ({ route, navigation }) => {
         setResult(null);
 
         try {
-            const response = await problemsAPI.checkSolution(problem.id, code, language);
-            setResult(response.data);
-        } catch (error) {
-            console.log('Using demo result');
-            // Demo result for testing
-            const isCorrect = Math.random() > 0.3; // 70% chance of correct
-            setResult({
-                status: isCorrect ? 'Accepted' : 'Wrong Answer',
-                message: isCorrect
-                    ? '✅ All test cases passed! Great job!'
-                    : '❌ Some test cases failed. Try again!',
-                runtime: isCorrect ? `${Math.floor(Math.random() * 100) + 10}ms` : null,
-                memory: isCorrect ? `${(Math.random() * 10 + 5).toFixed(1)}MB` : null,
-                testCases: {
-                    passed: isCorrect ? 5 : Math.floor(Math.random() * 3),
-                    total: 5,
-                },
-                suggestions: isCorrect ? [] : [
-                    'Check edge cases like empty arrays',
-                    'Consider the time complexity',
-                    'Make sure to handle negative numbers',
-                ],
+            const response = await api.post('/problem-check', {
+                userId: user?.id,
+                language,
+                problem: problem.title,
+                description: problem.description,
+                constraints: problem.constraints || [],
+                examples: problem.examples || [],
+                userSolution: code,
             });
+            const data = response.data;
+            if (data?.evaluated === false) {
+                setResult({
+                    status: 'Evaluation unavailable',
+                    message: data.result || 'The solution could not be evaluated. Please try again.',
+                });
+                return;
+            }
+            if (typeof data?.correct !== 'boolean') {
+                throw new Error(data?.result || 'The evaluation service returned an invalid response.');
+            }
+
+            const feedback = data.feedback || {};
+            setResult({
+                status: data.correct ? 'Accepted' : 'Wrong Answer',
+                message: data.result || feedback.feedback || 'Evaluation completed.',
+                score: data.score,
+                pointsEarned: data.pointsEarned,
+                suggestions: Array.isArray(feedback.suggestions) ? feedback.suggestions : [],
+            });
+        } catch (error) {
+            console.error('Problem evaluation failed:', error);
+            Alert.alert('Error', error.response?.data?.error || error.message || 'Unable to evaluate this solution. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -93,10 +104,16 @@ const ProblemDetailScreen = ({ route, navigation }) => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                enabled={Platform.OS === 'ios'}
+                behavior="padding"
                 style={styles.keyboardView}
             >
-                <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+                <ScrollView
+                    style={styles.scrollView}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="always"
+                    keyboardDismissMode="none"
+                >
                     {/* Header */}
                     <View style={styles.header}>
                         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
@@ -216,9 +233,14 @@ const ProblemDetailScreen = ({ route, navigation }) => {
                         <View style={[
                             styles.resultContainer,
                             result.status === 'Accepted' ? styles.resultSuccess : styles.resultError,
+                            result.status === 'Evaluation unavailable' && styles.resultInfo,
                         ]}>
                             <Text style={styles.resultStatus}>{result.status}</Text>
                             <Text style={styles.resultMessage}>{result.message}</Text>
+
+                            {result.score !== undefined && (
+                                <Text style={styles.testCasesText}>Score: {result.score}/100 · Points earned: {result.pointsEarned || 0}</Text>
+                            )}
 
                             {result.testCases && (
                                 <View style={styles.testCases}>
@@ -431,6 +453,10 @@ const styles = StyleSheet.create({
     resultError: {
         backgroundColor: '#ef444420',
         borderColor: '#ef4444',
+    },
+    resultInfo: {
+        backgroundColor: '#f59e0b20',
+        borderColor: '#f59e0b',
     },
     resultStatus: {
         fontSize: 18,

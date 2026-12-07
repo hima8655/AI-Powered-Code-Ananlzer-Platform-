@@ -248,19 +248,6 @@ function UploadProject() {
   // ========== GALLERY VIEW (DEFAULT) ==========
   return (
     <div className="gal-page">
-      
-      {/* Collab Badge Floater */}
-      {currentUser && (
-        <div className="gal-requests-floater">
-          <button className="gal-req-btn" onClick={() => setCurrentView('requests')}>
-            Collaboration Requests
-            {receivedRequests.filter(r => r.status === 'pending').length > 0 && (
-              <span className="gal-req-badge">{receivedRequests.filter(r => r.status === 'pending').length}</span>
-            )}
-          </button>
-        </div>
-      )}
-
       {/* 1. Header Section */}
       <div className="gal-header">
         <div className="gal-header-left">
@@ -272,7 +259,17 @@ function UploadProject() {
              <div className="gal-stat-item"><span className="gal-stat-dot">•</span> 9 Categories</div>
           </div>
         </div>
-        <button className="gal-btn-upload" onClick={() => setCurrentView('upload')}>+ Upload Project</button>
+        <div className="gal-header-actions">
+          {currentUser && (
+            <button className="gal-req-btn" onClick={() => setCurrentView('requests')}>
+              Collaboration Requests
+              {receivedRequests.filter(r => r.status === 'pending').length > 0 && (
+                <span className="gal-req-badge">{receivedRequests.filter(r => r.status === 'pending').length}</span>
+              )}
+            </button>
+          )}
+          <button className="gal-btn-upload" onClick={() => setCurrentView('upload')}>+ Upload Project</button>
+        </div>
       </div>
 
       {/* 2. Filter Toolbar */}
